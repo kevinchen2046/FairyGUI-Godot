@@ -668,7 +668,18 @@ void FUIInput::applyEditorTheme()
 
 
     if (LineEdit* lineEdit = Object::cast_to<LineEdit>(_editor))
+    {
+        // FairyGUI's horizontal alignment also applies to the native placeholder.
+        HorizontalAlignment alignment = HORIZONTAL_ALIGNMENT_LEFT;
+        switch (_textFormat->align)
+        {
+        case 1: alignment = HORIZONTAL_ALIGNMENT_CENTER; break;
+        case 2: alignment = HORIZONTAL_ALIGNMENT_RIGHT; break;
+        default: break;
+        }
+        lineEdit->set_horizontal_alignment(alignment);
         apply_transparent_line_edit_style(lineEdit);
+    }
     else if (TextEdit* textEdit = Object::cast_to<TextEdit>(_editor))
         apply_transparent_text_edit_style(textEdit);
 

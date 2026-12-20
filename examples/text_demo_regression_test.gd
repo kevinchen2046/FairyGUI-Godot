@@ -11,9 +11,8 @@ func _run() -> void:
     ui.setDefaultFont("default")
 
     UIPackage.addPackage("res://Resources/UI/Basics")
-    GRoot.create(self)
-    var root := GRoot.getInstance()
-    if root == null:
+    var ui_root := GRoot.create(root)
+    if ui_root == null:
         push_error("TextDemo regression: GRoot creation failed")
         quit(1)
         return
@@ -24,8 +23,24 @@ func _run() -> void:
         quit(1)
         return
 
-    root.addChild(_demo)
-    await create_timer(0.25).timeout
+    ui_root.addChild(_demo)
+    await process_frame
+    var input := _demo.getChild("n22") as GTextInput
+    if input == null:
+        push_error("TextDemo regression: published text input is missing")
+        quit(1)
+        return
+    input.setSingleLine(true)
+    var native := input.getDisplayObject().get_child(0) as LineEdit
+    if native == null or native.alignment != HORIZONTAL_ALIGNMENT_LEFT or native.placeholder_text != "Your Name Here":
+        push_error("TextDemo regression: single-line input lost default alignment or placeholder")
+        quit(1)
+        return
+    input.text = "FairyGUI"
+    if native.text != "FairyGUI" or native.alignment != HORIZONTAL_ALIGNMENT_LEFT:
+        push_error("TextDemo regression: input value or default alignment changed")
+        quit(1)
+        return
     print("TextDemo regression test passed")
     GRoot.cleanup()
     _demo = null
